@@ -1,321 +1,160 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>سبحتي والأذكار</title>
-    
-    <!-- إعدادات تحويل الموقع لتطبيق على الموبايل -->
-    <meta name="theme-color" content="#2d6a4f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="سبحتي">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232d6a4f'/><text y='.9em' x='50%' text-anchor='middle' font-size='65'>📿</text></svg>">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📿</text></svg>">
-
-    <style>
-        @import url('https://googleapis.com');
-        
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: #e9f5ec;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            padding: 15px;
-        }
-
-        .card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 420px;
-            border-radius: 28px;
-            padding: 25px 20px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(45, 106, 79, 0.08);
-            margin-top: 10px;
-        }
-
-        /* شريط التنقل بين الأقسام */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            background-color: #f1f8f3;
-            padding: 6px;
-            border-radius: 16px;
-            margin-bottom: 25px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 10px 5px;
-            border: none;
-            border-radius: 12px;
-            background: transparent;
-            color: #52796f;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .tab-btn.active {
-            background-color: #2d6a4f;
-            color: #ffffff;
-            box-shadow: 0 3px 10px rgba(45, 106, 79, 0.2);
-        }
-
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        h1 {
-            color: #2d6a4f;
-            font-size: 28px;
-            font-weight: 800;
-            line-height: 1.4;
-            margin-bottom: 20px;
-        }
-
-        select {
-            width: 100%;
-            padding: 14px 18px;
-            font-size: 17px;
-            font-weight: 700;
-            color: #1b4332;
-            background-color: #f8fdf9;
-            border: 2px solid #b7e4c7;
-            border-radius: 16px;
-            outline: none;
-            margin-bottom: 25px;
-            cursor: pointer;
-            text-align: center;
-        }
-
-        .counter {
-            font-size: 80px;
-            font-weight: 800;
-            color: #1b4332;
-            margin: 10px 0 30px;
-            user-select: none;
-            transition: transform 0.1s;
-        }
-
-        .counter.bump {
-            transform: scale(1.08);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 16px;
-            font-size: 21px;
-            font-weight: 700;
-            border: none;
-            border-radius: 18px;
-            cursor: pointer;
-            transition: transform 0.1s;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn:active {
-            transform: scale(0.96);
-        }
-
-        .btn-tasbeeh {
-            background-color: #2d6a4f;
-            color: #ffffff;
-            box-shadow: 0 6px 15px rgba(45, 106, 79, 0.25);
-        }
-
-        .btn-reset {
-            background-color: #b55454;
-            color: #ffffff;
-            font-size: 17px;
-            padding: 13px;
-        }
-
-        /* تنسيق بطاقات الأذكار */
-        .azkar-list {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            text-align: right;
-            max-height: 65vh;
-            overflow-y: auto;
-            padding-left: 4px;
-        }
-
-        .zekr-item {
-            background-color: #f8fdf9;
-            border: 1.5px solid #d8f3dc;
-            border-radius: 18px;
-            padding: 16px;
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-        }
-
-        .zekr-item:active {
-            transform: scale(0.98);
-        }
-
-        .zekr-item.done {
-            background-color: #e9f5ec;
-            border-color: #74c69d;
-            opacity: 0.7;
-        }
-
-        .zekr-text {
-            font-size: 16px;
-            line-height: 1.7;
-            color: #1b4332;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .zekr-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px dashed #b7e4c7;
-            padding-top: 10px;
-        }
-
-        .zekr-badge {
-            background-color: #2d6a4f;
-            color: #fff;
-            padding: 4px 14px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .zekr-item.done .zekr-badge {
-            background-color: #52b788;
-        }
-
-        .zekr-hint {
-            font-size: 12px;
-            color: #74c69d;
-            font-weight: 600;
-        }
-
-        .footer-dua {
-            margin-top: 22px;
-            color: #52796f;
-            font-size: 15px;
-            font-weight: 700;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سبحتي والأذكار</title>
+<meta name="theme-color" content="#2d6a4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232d6a4f'/><text y='.9em' x='50%' text-anchor='middle' font-size='65'>📿</text></svg>">
+<style>
+@import url('https://googleapis.com');
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#e9f5ec;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:15px}
+.card{background:#fff;width:100%;max-width:420px;border-radius:28px;padding:24px 18px;text-align:center;box-shadow:0 10px 30px rgba(45,106,79,.08);margin-top:8px}
+.tabs{display:flex;gap:6px;background:#f1f8f3;padding:6px;border-radius:16px;margin-bottom:22px}
+.tab-btn{flex:1;padding:10px 4px;border:none;border-radius:12px;background:transparent;color:#52796f;font-size:14px;font-weight:700;cursor:pointer}
+.tab-btn.active{background:#2d6a4f;color:#fff}
+.section{display:none}
+.section.active{display:block}
+h1{color:#2d6a4f;font-size:28px;font-weight:800;line-height:1.4;margin-bottom:20px}
+select{width:100%;padding:14px;font-size:17px;font-weight:700;color:#1b4332;background:#f8fdf9;border:2px solid #b7e4c7;border-radius:16px;outline:none;margin-bottom:22px;text-align:center}
+.counter{font-size:80px;font-weight:800;color:#1b4332;margin:10px 0 28px;user-select:none}
+.btn{width:100%;padding:16px;font-size:21px;font-weight:700;border:none;border-radius:18px;cursor:pointer;margin-bottom:12px}
+.btn:active{transform:scale(.96)}
+.btn-tasbeeh{background:#2d6a4f;color:#fff}
+.btn-reset{background:#b55454;color:#fff;font-size:17px;padding:13px}
+.azkar-list{display:flex;flex-direction:column;gap:12px;text-align:right;max-height:62vh;overflow-y:auto}
+.zekr-item{background:#f8fdf9;border:1.5px solid #d8f3dc;border-radius:16px;padding:14px;cursor:pointer;user-select:none}
+.zekr-item.done{background:#e9f5ec;border-color:#74c69d;opacity:.7}
+.zekr-text{font-size:15px;line-height:1.7;color:#1b4332;font-weight:600;margin-bottom:10px}
+.zekr-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #b7e4c7;padding-top:8px}
+.zekr-badge{background:#2d6a4f;color:#fff;padding:3px 14px;border-radius:20px;font-size:14px;font-weight:700}
+.zekr-item.done .zekr-badge{background:#52b788}
+.zekr-hint{font-size:12px;color:#74c69d;font-weight:600}
+.footer-dua{margin-top:20px;color:#52796f;font-size:15px;font-weight:700}
+</style>
 </head>
 <body>
+<div class="card">
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-sebha">📿 السبحة</button>
+    <button type="button" class="tab-btn" id="tab-sabah">☀️ الصباح</button>
+    <button type="button" class="tab-btn" id="tab-masaa">🌙 المساء</button>
+  </div>
 
-    <div class="card">
-        <!-- أزرار التنقل -->
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('sebha', this)">📿 السبحة</button>
-            <button class="tab-btn" onclick="switchTab('sabah', this)">☀️ الصباح</button>
-            <button class="tab-btn" onclick="switchTab('masaa', this)">🌙 المساء</button>
-        </div>
+  <div id="sec-sebha" class="section active">
+    <h1>🌿 سبحتي<br>الإلكترونية 🌿</h1>
+    <select id="zekrSelect">
+      <option value="سبحان الله">سبحان الله</option>
+      <option value="الحمد لله">الحمد لله</option>
+      <option value="لا إله إلا الله">لا إله إلا الله</option>
+      <option value="الله أكبر">الله أكبر</option>
+      <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
+      <option value="اللهم صلِّ وسلم على نبينا محمد">اللهم صلِّ وسلم على نبينا محمد</option>
+      <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+    </select>
+    <div class="counter" id="countDisplay">0</div>
+    <button type="button" class="btn btn-tasbeeh" id="btnTasbeeh">سبّحي 🤍</button>
+    <button type="button" class="btn btn-reset" id="btnReset">إعادة العد</button>
+  </div>
 
-        <!-- قسم السبحة -->
-        <div id="sebha" class="section active">
-            <h1>🌿 سبحتي<br>الإلكترونية 🌿</h1>
+  <div id="sec-sabah" class="section">
+    <h1>☀️ أذكار الصباح</h1>
+    <div class="azkar-list" id="sabahList"></div>
+  </div>
 
-            <select id="zekrSelect" onchange="changeZekr()">
-                <option value="سبحان الله">سبحان الله</option>
-                <option value="الحمد لله">الحمد لله</option>
-                <option value="لا إله إلا الله">لا إله إلا الله</option>
-                <option value="الله أكبر">الله أكبر</option>
-                <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
-                <option value="اللهم صلِّ وسلم على نبينا محمد">اللهم صلِّ وسلم على نبينا محمد</option>
-                <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
-            </select>
+  <div id="sec-masaa" class="section">
+    <h1>🌙 أذكار المساء</h1>
+    <div class="azkar-list" id="masaaList"></div>
+  </div>
 
-            <div class="counter" id="countDisplay">0</div>
+  <div class="footer-dua">تقبّل الله منا ومنكم 🌸</div>
+</div>
 
-            <button class="btn btn-tasbeeh" onclick="increment()">
-                سبّحي 🤍
-            </button>
+<script>
+let count = Number(localStorage.getItem('sebha_count')) || 0;
+const countDisplay = document.getElementById('countDisplay');
+const zekrSelect = document.getElementById('zekrSelect');
+if (localStorage.getItem('sebha_zekr')) zekrSelect.value = localStorage.getItem('sebha_zekr');
+countDisplay.textContent = count;
 
-            <button class="btn btn-reset" onclick="resetCounter()">
-                إعادة العد
-            </button>
-        </div>
+document.getElementById('btnTasbeeh').addEventListener('click', function() {
+  count++;
+  countDisplay.textContent = count;
+  localStorage.setItem('sebha_count', count);
+  if (navigator.vibrate) navigator.vibrate(30);
+});
 
-        <!-- قسم أذكار الصباح -->
-        <div id="sabah" class="section">
-            <h1>☀️ أذكار الصباح</h1>
-            <div class="azkar-list" id="sabahList"></div>
-        </div>
+document.getElementById('btnReset').addEventListener('click', function() {
+  count = 0;
+  countDisplay.textContent = count;
+  localStorage.setItem('sebha_count', 0);
+});
 
-        <!-- قسم أذكار المساء -->
-        <div id="masaa" class="section">
-            <h1>🌙 أذكار المساء</h1>
-            <div class="azkar-list" id="masaaList"></div>
-        </div>
+zekrSelect.addEventListener('change', function() {
+  localStorage.setItem('sebha_zekr', zekrSelect.value);
+});
 
-        <div class="footer-dua">تقبّل الله منا ومنكم 🌸</div>
-    </div>
+function openTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
 
-    <script>
-        // --- كود السبحة ---
-        let count = localStorage.getItem('sebha_count') ? parseInt(localStorage.getItem('sebha_count')) : 0;
-        let savedZekr = localStorage.getItem('sebha_zekr');
+document.getElementById('tab-sebha').addEventListener('click', () => openTab('sebha'));
+document.getElementById('tab-sabah').addEventListener('click', () => openTab('sabah'));
+document.getElementById('tab-masaa').addEventListener('click', () => openTab('masaa'));
 
-        const countDisplay = document.getElementById('countDisplay');
-        const zekrSelect = document.getElementById('zekrSelect');
+const sabahData = [
+  { t: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1 },
+  { t: "اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.", c: 1 },
+  { t: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", c: 3 },
+  { t: "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيّاً.", c: 3 },
+  { t: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", c: 1 },
+  { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", c: 3 },
+  { t: "حَسْبِيَ اللَّهُ لا إِلَـهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", c: 7 },
+  { t: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", c: 100 }
+];
 
-        if (savedZekr) zekrSelect.value = savedZekr;
-        countDisplay.innerText = count;
+const masaaData = [
+  { t: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", c: 1 },
+  { t: "اللَّهُمَّ أَنْتَ رَبِّي لا إِلَهَ إِلا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لا يَغْفِرُ الذُّنُوبَ إِلا أَنْتَ.", c: 1 },
+  { t: "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", c: 3 },
+  { t: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", c: 3 },
+  { t: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", c: 1 },
+  { t: "حَسْبِيَ اللَّهُ لا إِلَـهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", c: 7 },
+  { t: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ.", c: 1 },
+  { t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", c: 100 }
+];
 
-        function increment() {
-            count++;
-            countDisplay.innerText = count;
-            localStorage.setItem('sebha_count', count);
-
-            countDisplay.classList.add('bump');
-            setTimeout(() => countDisplay.classList.remove('bump'), 100);
-            if (navigator.vibrate) navigator.vibrate(35);
+function buildAzkar(arr, id) {
+  const box = document.getElementById(id);
+  arr.forEach(item => {
+    let left = item.c;
+    const div = document.createElement('div');
+    div.className = 'zekr-item';
+    div.innerHTML = `<div class="zekr-text">${item.t}</div><div class="zekr-footer"><span class="zekr-hint">اضغطي للعد</span><span class="zekr-badge">${left}</span></div>`;
+    div.addEventListener('click', () => {
+      if (left > 0) {
+        left--;
+        if (navigator.vibrate) navigator.vibrate(25);
+        if (left === 0) {
+          div.classList.add('done');
+          div.querySelector('.zekr-badge').textContent = 'تم ✓';
+          div.querySelector('.zekr-hint').textContent = 'تقبل الله';
+        } else {
+          div.querySelector('.zekr-badge').textContent = left;
         }
-
-        function resetCounter() {
-            if (confirm('هل تريدين تصفير العداد والبدء من جديد؟')) {
-                count = 0;
-                countDisplay.innerText = count;
-                localStorage.setItem('sebha_count', count);
-            }
-        }
-
-        function changeZekr() {
-            localStorage.setItem('sebha_zekr', zekrSelect.value);
-        }
-
-        // --- التنقل بين الأقسام ---
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
-        }
-
-        // --- بيانات الأذكار ---
-        const azkarSabah = [
-            { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1 },
+      }
+    });
+    box.appendChild(div);
+  });
+}
+buildAzkar(sabahData, 'sabahList');
+buildAzkar(masaaData, 'masaaList');
+</script>
+</body>
+</html>
 
