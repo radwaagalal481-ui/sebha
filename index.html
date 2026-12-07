@@ -158,5 +158,11 @@ buildAzkar(sabahData, 'sabahList');
 buildAzkar(masaaData, 'masaaList');
 </script>
 </body>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
 </html>
 
